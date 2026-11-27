@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>九年級學習扶助英語通關大作戰｜八年級篩選測驗特訓</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #FFFDF7;
+      color: #1E293B;
+    }
+    .font-en {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    /* 3D 翻轉單字卡動畫 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* 關鍵字螢光筆效果 */
+    .clue-highlight {
+      background-color: #FEF08A;
+      color: #854D0E;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      border-bottom: 2px solid #EAB308;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-amber-400 text-teal-950 font-black px-2.5 py-1 rounded-xl text-sm shadow-sm">9年級扶助專區</span>
+          <h1 class="text-lg sm:text-xl font-black tracking-wide">英語篩選測驗通關大作戰</h1>
+        </div>
+        <button onclick="resetAllProgress()" class="md:hidden text-xs bg-teal-800/70 hover:bg-teal-900 px-2.5 py-1.5 rounded-lg border border-teal-400/30">
+          重置進度
+        </button>
+      </div>
+
+      <!-- 進度與語音狀態 -->
+      <div class="flex items-center gap-3 text-xs sm:text-sm">
+        <div class="bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-xl flex items-center gap-2">
+          <span>🏆 累積答對：</span>
+          <span id="header-score" class="font-en font-extrabold text-amber-300 text-base">0</span>
+          <span>題</span>
+        </div>
+        <div class="bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-xl flex items-center gap-2">
+          <span>📝 待訂正錯題：</span>
+          <span id="header-wrong-count" class="font-en font-extrabold text-rose-200 text-base">0</span>
+          <span>題</span>
+        </div>
+        <button onclick="resetAllProgress()" class="hidden md:inline-flex items-center gap-1 text-xs bg-teal-800/70 hover:bg-teal-900 px-3 py-1.5 rounded-xl border border-teal-400/30 transition">
+          🔄 重置紀錄
+        </button>
+      </div>
+    </div>
+
+    <!-- 五大關卡切換分頁 -->
+    <nav class="bg-teal-800/60 border-t border-teal-500/30 overflow-x-auto">
+      <div class="max-w-6xl mx-auto px-2 sm:px-4 flex space-x-1 sm:space-x-2 py-2 min-w-max">
+        <button onclick="switchTab('guide')" id="tab-guide" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-teal-800 shadow">
+          <span>🧭 導學地圖：考點與弱點</span>
+        </button>
+        <button onclick="switchTab('stage1')" id="tab-stage1" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-teal-50 hover:bg-teal-700/70">
+          <span>🎴 第一關：單字卡與小測</span>
+        </button>
+        <button onclick="switchTab('stage2')" id="tab-stage2" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-teal-50 hover:bg-teal-700/70">
+          <span>🧩 第二關：6大文法特訓</span>
+        </button>
+        <button onclick="switchTab('stage3')" id="tab-stage3" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-teal-50 hover:bg-teal-700/70">
+          <span>🎯 第三關：20題模擬測驗</span>
+        </button>
+        <button onclick="switchTab('stage4')" id="tab-stage4" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-teal-50 hover:bg-teal-700/70">
+          <span>📕 第四關：錯題整理中心</span>
+          <span id="nav-badge-wrong" class="bg-rose-500 text-white text-xs px-1.5 py-0.5 rounded-full hidden">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 全域提示訊息條 (取代 alert) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 no-print">
+    <div id="toast-content" class="bg-slate-800 text-white px-5 py-3.5 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2.5 border border-slate-700">
+      <span id="toast-icon">💡</span>
+      <span id="toast-msg">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- =========================================================
+         區塊 0：師生導學地圖（核心考點與弱點診斷）
+         ========================================================= -->
+    <section id="section-guide" class="space-y-6">
+      <!-- 歡迎橫幅 -->
+      <div class="bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 border-2 border-amber-200 rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 bg-amber-200/80 text-amber-900 px-3 py-1 rounded-full text-xs font-extrabold">
+              <span>👩‍🏫 師生共學第一站</span>
+              <span>•</span>
+              <span>對照八年級篩選測驗標準化評量</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">先看懂「考題密碼」，再開始闖關！</h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              同學別擔心！八年級篩選測驗全部都是<strong class="text-teal-700">「三選一」選擇題</strong>，而且題目裡一定藏著<strong class="text-amber-700">時間或地點關鍵字</strong>。老師先帶你用 5 分鐘看懂這 4 個必考重點，等一下做題目就會輕鬆很多！
+            </p>
+          </div>
+          <button onclick="switchTab('stage1')" class="shrink-0 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-black px-6 py-4 rounded-2xl shadow-lg shadow-teal-600/20 transition text-base flex items-center justify-center gap-2">
+            <span>看懂重點了！進入第一關</span>
+            <span>➔</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 四大核心考點結構卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 考點 1 -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="bg-indigo-100 text-indigo-800 font-black px-3 py-1 rounded-xl text-sm">考點 1｜佔比最高 (約40%)</span>
+            <span class="text-2xl">⏰</span>
+          </div>
+          <h3 class="text-xl font-black text-slate-800 mb-2">三大時態「時間密碼」辨識</h3>
+          <p class="text-sm text-slate-600 mb-4">不用整句翻譯，先圈出句尾或句首的<strong>時間關鍵字</strong>就能選對動詞！</p>
+          <div class="space-y-2.5 text-sm">
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 flex items-start justify-between gap-2">
+              <div>
+                <span class="font-bold text-emerald-700">● 現在式（習慣/現在）</span>
+                <p class="text-slate-600 text-xs mt-0.5">關鍵字：<code class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-en font-bold">now</code>, <code class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-en font-bold">every weekend</code></p>
+              </div>
+              <span class="font-en font-bold text-xs bg-white px-2 py-1 rounded-lg border">is / teach / go</span>
+            </div>
+            <div class="bg-amber-50/70 p-3 rounded-2xl border border-amber-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="font-bold text-amber-800">● 過去式（已經發生）</span>
+                <p class="text-slate-600 text-xs mt-0.5">關鍵字：<code class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded font-en font-bold">yesterday</code>, <code class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded font-en font-bold">last year</code>, <code class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded font-en font-bold">before</code>, <code class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded font-en font-bold">did</code></p>
+              </div>
+              <span class="font-en font-bold text-xs bg-white px-2 py-1 rounded-lg border">was / drew / taught</span>
+            </div>
+            <div class="bg-sky-50/70 p-3 rounded-2xl border border-sky-200 flex items-start justify-between gap-2">
+              <div>
+                <span class="font-bold text-sky-800">● 未來式（還沒發生）</span>
+                <p class="text-slate-600 text-xs mt-0.5">關鍵字：<code class="bg-sky-200 text-sky-950 px-1.5 py-0.5 rounded font-en font-bold">will</code>, <code class="bg-sky-200 text-sky-950 px-1.5 py-0.5 rounded font-en font-bold">won't</code>, <code class="bg-sky-200 text-sky-950 px-1.5 py-0.5 rounded font-en font-bold">in 10 minutes</code></p>
+              </div>
+              <span class="font-en font-bold text-xs bg-white px-2 py-1 rounded-lg border">will + 原形動詞</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 考點 2 -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="bg-teal-100 text-teal-800 font-black px-3 py-1 rounded-xl text-sm">考點 2｜必考問句配對</span>
+            <span class="text-2xl">❓</span>
+          </div>
+          <h3 class="text-xl font-black text-slate-800 mb-2">三大核心疑問詞（Which / How / Where）</h3>
+          <p class="text-sm text-slate-600 mb-4">看懂問句開頭第一個字，馬上配對正確的回答方向：</p>
+          <ul class="space-y-3 text-sm">
+            <li class="p-3 bg-teal-50/60 rounded-2xl border border-teal-100">
+              <div class="font-en font-extrabold text-teal-800 text-base">Which ... , A or B?</div>
+              <p class="text-slate-600 mt-1">看到句尾有 <strong class="text-teal-900">「A or B（二選一）」</strong>，開頭必選 <strong class="underline">Which</strong>（哪一個）。</p>
+            </li>
+            <li class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+              <div class="font-en font-extrabold text-slate-800 text-base">How do I get to ...?</div>
+              <p class="text-slate-600 mt-1">問「怎麼去某地」，答案會出現 <strong class="text-slate-900">by bike / take Bus / walk</strong> 或指路方向。</p>
+            </li>
+            <li class="p-3 bg-slate-50 rounded-2xl border border-slate-200">
+              <div class="font-en font-extrabold text-slate-800 text-base">Where is / were ...?</div>
+              <p class="text-slate-600 mt-1">問「在哪裡」，答案會出現地點或方位詞 <strong class="text-slate-900">next to（在…旁邊）</strong>。</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 考點 3 -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="bg-emerald-100 text-emerald-800 font-black px-3 py-1 rounded-xl text-sm">考點 3｜生活高頻單字</span>
+            <span class="text-2xl">🗺️</span>
+          </div>
+          <h3 class="text-xl font-black text-slate-800 mb-2">三大主題情境字彙群</h3>
+          <p class="text-sm text-slate-600 mb-3">篩選測驗單字題都考日常對話，認得這三類單字就能拿分：</p>
+          <div class="space-y-2.5 text-sm">
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+              <span class="font-bold text-emerald-900">📍 地點場所：</span>
+              <span class="font-en text-slate-700">library (圖書館)、hospital (醫院)、post office (郵局)、beach (海灘)、bus stop (公車站)</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+              <span class="font-bold text-amber-900">🎁 生活與活動：</span>
+              <span class="font-en text-slate-700">gift (禮物)、practice (練習)、holiday (假日)、trip (旅遊)、sandcastle (沙堡)</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <span class="font-bold text-indigo-900">👨‍👩‍👧‍👦 人物與時間：</span>
+              <span class="font-en text-slate-700">family (家庭/家人)、people (人們)、minute (分鐘)、weekend (週末)、July (七月)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 考點 4 -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="bg-rose-100 text-rose-800 font-black px-3 py-1 rounded-xl text-sm">考點 4｜圖表與閱讀技巧</span>
+            <span class="text-2xl">🔍</span>
+          </div>
+          <h3 class="text-xl font-black text-slate-800 mb-2">地圖判讀與海報時間計算</h3>
+          <p class="text-sm text-slate-600 mb-3">閱讀題不用每個字都看懂，學會這 3 招直接秒殺：</p>
+          <div class="space-y-2.5 text-sm text-slate-700">
+            <div class="flex items-start gap-2.5 p-2.5 bg-slate-50 rounded-xl">
+              <span class="bg-teal-600 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs mt-0.5">1</span>
+              <div><strong>指路三步驟：</strong><span class="font-en font-semibold">Go along</span> (沿著走) ➔ <span class="font-en font-semibold">turn left</span> (左轉) ➔ <span class="font-en font-semibold">next to</span> (在旁邊)。</div>
+            </div>
+            <div class="flex items-start gap-2.5 p-2.5 bg-slate-50 rounded-xl">
+              <span class="bg-teal-600 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs mt-0.5">2</span>
+              <div><strong>海報時間減法：</strong>看到 <span class="font-en font-semibold">3:00-5:00 p.m.</span>，用 <code class="bg-amber-100 px-1 rounded font-bold">5 - 3 = 2 hours</code>（2小時），不要算成 3 小時！</div>
+            </div>
+            <div class="flex items-start gap-2.5 p-2.5 bg-slate-50 rounded-xl">
+              <span class="bg-teal-600 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs mt-0.5">3</span>
+              <div><strong>免費關鍵字：</strong>海報大寫 <span class="font-en font-extrabold text-rose-600">FOR FREE</span> = 不用錢（free）。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 老師提醒：低成就學生常見 4 大易錯陷阱診斷表 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-rose-200 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="text-2xl">🩺</span>
+          <div>
+            <h3 class="text-xl font-black text-rose-900">常見易錯陷阱診斷表（老師帶你避開地雷！）</h3>
+            <p class="text-xs sm:text-sm text-slate-500">以下是同學最容易選錯的 4 個地方，先打預防針就不會掉進陷阱：</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200">
+            <div class="text-xs font-extrabold text-rose-700 mb-1">陷阱 1｜看到 Did 問句，回答卻忘記改過去式</div>
+            <p class="text-sm text-slate-700 mb-2">問：<span class="font-en">What <strong>did</strong> you draw?</span></p>
+            <div class="text-xs space-y-1">
+              <p class="text-rose-600 font-bold">❌ 誤選：I draw two rabbits.（這是現在式）</p>
+              <p class="text-emerald-700 font-bold">✅ 正解：I <u>drew</u> two rabbits.（did 問過去，回答用 drew）</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200">
+            <div class="text-xs font-extrabold text-rose-700 mb-1">陷阱 2｜形容詞前面誤用 Did（沒有動作不能用 Did！）</div>
+            <p class="text-sm text-slate-700 mb-2">問：<span class="font-en">_____ Tom <strong>handsome</strong> before?</span></p>
+            <div class="text-xs space-y-1">
+              <p class="text-rose-600 font-bold">❌ 誤選：Did（handsome 是形容詞「帥的」，不是動作）</p>
+              <p class="text-emerald-700 font-bold">✅ 正解：<u>Was</u>（過去式狀態 + 形容詞 ➔ 用 Was / Were）</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200">
+            <div class="text-xs font-extrabold text-rose-700 mb-1">陷阱 3｜看到 no, I won't 卻選了現在式 go</div>
+            <p class="text-sm text-slate-700 mb-2">答：<span class="font-en">No, I <strong>won't</strong>. I _____ by taxi.</span></p>
+            <div class="text-xs space-y-1">
+              <p class="text-rose-600 font-bold">❌ 誤選：go 或 went（還沒出發，不能用過去或現在）</p>
+              <p class="text-emerald-700 font-bold">✅ 正解：<u>will go</u>（won't 是未來式否定，後面繼續用 will go）</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200">
+            <div class="text-xs font-extrabold text-rose-700 mb-1">陷阱 4｜時間減法算錯（3:00-5:00 不是 3 小時）</div>
+            <p class="text-sm text-slate-700 mb-2">海報：<span class="font-en">3:00-5:00 p.m., July 8</span></p>
+            <div class="text-xs space-y-1">
+              <p class="text-rose-600 font-bold">❌ 誤選：The party is three hours long.</p>
+              <p class="text-emerald-700 font-bold">✅ 正解：3點到4點(1小時)、4點到5點(1小時) ➔ 共 <u>2 小時</u>！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         區塊 1：第一關 — 基礎單字卡與單字小測
+         ========================================================= -->
+    <section id="section-stage1" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="bg-teal-100 text-teal-800 text-xs font-black px-3 py-1 rounded-full">第一關｜基礎字彙熱身</span>
+          <h2 class="text-2xl font-black text-slate-800 mt-1">高頻單字發音卡 & 情境小測</h2>
+          <p class="text-sm text-slate-500">不會唸沒關係！點擊「🔊 聽發音」跟著唸兩遍，點卡片可以翻面看中文與例句。</p>
+        </div>
+        <!-- 子模式切換 -->
+        <div class="flex bg-slate-100 p-1.5 rounded-2xl self-start sm:self-center">
+          <button onclick="switchStage1Mode('cards')" id="s1-btn-cards" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white shadow transition">
+            🎴 單字翻轉卡 (<span id="mastered-count">0</span>/20)
+          </button>
+          <button onclick="switchStage1Mode('quiz')" id="s1-btn-quiz" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+            ✍️ 單字小測 (10題)
+          </button>
+        </div>
+      </div>
+
+      <!-- 模式 A：單字卡 -->
+      <div id="stage1-cards-view" class="space-y-4">
+        <!-- 分類篩選器 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterVocab('all')" class="vocab-filter-btn active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white">全部 (20)</button>
+            <button onclick="filterVocab('place')" class="vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">📍 地點與指路</button>
+            <button onclick="filterVocab('life')" class="vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">🎁 生活與旅遊</button>
+            <button onclick="filterVocab('action')" class="vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">⚡ 動作與形容</button>
+          </div>
+          <button onclick="switchStage1Mode('quiz')" class="text-sm font-bold text-teal-700 hover:text-teal-800 underline">
+            背得差不多了？直接去單字小測 ➔
+          </button>
+        </div>
+
+        <!-- 單字卡網格 -->
+        <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- 由 JS 動態生成 20 張單字卡 -->
+        </div>
+      </div>
+
+      <!-- 模式 B：10 題單字小測 -->
+      <div id="stage1-quiz-view" class="hidden space-y-5">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="text-sm text-amber-900 font-medium">
+            💡 <strong>作答小撇步：</strong>每一題都跟模擬考一樣是三選一！答錯的題目會自動存進「第四關：錯題整理中心」。
+          </div>
+          <button onclick="resetVocabQuiz()" class="text-xs bg-white border border-amber-300 text-amber-900 font-bold px-3 py-1.5 rounded-xl hover:bg-amber-100 self-start">
+            🔄 重新作答
+          </button>
+        </div>
+
+        <div id="vocab-quiz-container" class="space-y-4">
+          <!-- 由 JS 生成 10 題單字題 -->
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button onclick="switchTab('stage2')" class="bg-teal-600 hover:bg-teal-700 text-white font-black px-6 py-3.5 rounded-2xl shadow-md transition">
+            前往第二關：6大文法特訓 ➔
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         區塊 2：第二關 — 6 大文法學習主題與檢查題
+         ========================================================= -->
+    <section id="section-stage2" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 rounded-full">第二關｜核心文法突破</span>
+        <h2 class="text-2xl font-black text-slate-800 mt-1">八年級篩選測驗 6 大文法主題</h2>
+        <p class="text-sm text-slate-500 mt-1">點選下方 6 個主題卡片，先看「超白話口訣」，再做 3 題即時檢查題！</p>
+
+        <!-- 6 大主題選擇按鈕 -->
+        <div id="grammar-topic-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-5">
+          <!-- 由 JS 動態生成 6 個主題按鈕 -->
+        </div>
+      </div>
+
+      <!-- 當前文法主題內容區 -->
+      <div id="grammar-content-panel" class="space-y-5">
+        <!-- 由 JS 動態渲染文法講解 + SVG 圖解 + 3題即時檢查題 -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         區塊 3：第三關 — 20 題篩選測驗概念模擬練習（不含聽力）
+         ========================================================= -->
+    <section id="section-stage3" class="hidden space-y-6">
+      <!-- 測驗頂部狀態列 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 rounded-full">第三關｜實戰模擬演練</span>
+            <h2 class="text-2xl font-black text-slate-800 mt-1">篩選測驗概念模擬練習（共 20 題・三選一）</h2>
+            <p class="text-sm text-slate-500">題型完全比照正式閱讀測驗（字詞 6 題 + 文法 8 題 + 綜合閱讀 6 題）。卡住時可點「💡 偵探提示」找關鍵字！</p>
+          </div>
+          <div class="flex items-center gap-2 self-start md:self-center">
+            <button onclick="resetMockTest()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition">
+              🔄 清空重寫
+            </button>
+          </div>
+        </div>
+
+        <!-- 作答進度條 -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-bold text-slate-600">
+            <span>作答進度：<span id="mock-answered-count" class="text-teal-700 font-en text-sm">0</span> / 20 題</span>
+            <span id="mock-progress-percent" class="font-en">0%</span>
+          </div>
+          <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+            <div id="mock-progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 成績結果橫幅（交卷後顯示） -->
+      <div id="mock-result-banner" class="hidden bg-gradient-to-r from-indigo-600 via-teal-600 to-emerald-600 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-2 text-center md:text-left">
+            <div id="mock-badge" class="inline-block bg-amber-400 text-slate-900 font-black px-3.5 py-1 rounded-full text-sm">🏅 英語破關挑戰者</div>
+            <h3 class="text-2xl sm:text-3xl font-black">模擬測驗完成！你的得分：<span id="mock-score-display" class="text-amber-300 font-en text-4xl">0</span> / 100 分</h3>
+            <p id="mock-encouragement" class="text-teal-50 text-sm sm:text-base">答對 0 題！每一題錯誤都已經幫你整理到第四關囉，快去看看怎麼修正！</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+            <button onclick="switchTab('stage4')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2">
+              <span>📕 前往第四關看錯題解析</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 20 題模擬測驗題目區 -->
+      <div id="mock-test-container" class="space-y-6">
+        <!-- 由 JS 渲染三大題共 20 題 -->
+      </div>
+
+      <!-- 交卷按鈕區 -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-slate-600">確認每一題都選好答案後，按下「交卷並批改」，系統會自動把錯題收進第四關！</p>
+        <button onclick="submitMockTest()" id="btn-submit-mock" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-black px-8 py-4 rounded-2xl shadow-lg shadow-teal-600/20 text-base transition">
+          ✅ 交卷並批改成績
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         區塊 4：第四關 — 錯題整理與解析中心
+         ========================================================= -->
+    <section id="section-stage4" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-rose-100 text-rose-800 text-xs font-black px-3 py-1 rounded-full">第四關｜弱點精準修復</span>
+          <h2 class="text-2xl font-black text-slate-800 mt-1">我的專屬錯題與解析筆記本</h2>
+          <p class="text-sm text-slate-500">所有在第一、二、三關答錯的題目都會自動收集在這裡。看懂解析後，可以直接點「再練一次」把錯題消滅！</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 no-print">
+          <button onclick="loadSampleWrongQuestions()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm transition">
+            ✨ 載入示範錯題
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+            🖨️ 列印複習單
+          </button>
+          <button onclick="clearWrongQuestions()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition">
+            🗑️ 清空錯題本
+          </button>
+        </div>
+      </div>
+
+      <!-- 錯題統計摘要列 -->
+      <div id="wrong-summary-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-black">📌</div>
+          <div>
+            <div class="text-xs text-slate-500 font-bold">目前累積待訂正</div>
+            <div class="text-2xl font-black text-slate-800 font-en"><span id="s4-total-wrong">0</span> <span class="text-sm font-normal">題</span></div>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-black">✅</div>
+          <div>
+            <div class="text-xs text-slate-500 font-bold">已成功訂正消滅</div>
+            <div class="text-2xl font-black text-emerald-700 font-en"><span id="s4-fixed-count">0</span> <span class="text-sm font-normal">題</span></div>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl font-black">🎯</div>
+          <div>
+            <div class="text-xs text-slate-500 font-bold">最需加強的弱點分類</div>
+            <div id="s4-top-weakness" class="text-base font-black text-indigo-800">尚無紀錄</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 錯題卡片列表 -->
+      <div id="wrong-list-container" class="space-y-4">
+        <!-- 由 JS 動態渲染錯題卡片 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-slate-100 border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500 no-print">
+    <p>國中英語學習扶助教學輔助系統｜依據「基本學習內容標準化評量－八年級英語科篩選測驗」核心概念設計</p>
+  </footer>
+
+  <!-- =========================================================
+       JavaScript 核心資料與互動邏輯
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. 資料庫：20 個核心單字（直接對應篩選測驗 PDF 高頻字彙）
+    // ---------------------------------------------------------
+    const VOCAB_DATA = [
+      { id: 'v1', word: 'family', pos: 'n. 名詞', zh: '家庭；家人', cat: 'life', emoji: '👨‍👩‍👧‍👦', tip: '爸爸(Father)和(And)媽媽(Mother)我愛你們(I Love You)', ex: 'You have two brothers and seven sisters. You have a big family.' },
+      { id: 'v2', word: 'gift', pos: 'n. 名詞', zh: '禮物', cat: 'life', emoji: '🎁', tip: '生日(birthday)常收到的驚喜', ex: 'Did you buy any gift for Jane\'s birthday?' },
+      { id: 'v3', word: 'beach', pos: 'n. 名詞', zh: '海灘', cat: 'place', emoji: '🏖️', tip: '夏天去玩水、堆沙堡的地方', ex: 'This beach is clean and beautiful in summer.' },
+      { id: 'v4', word: 'practice', pos: 'n. / v.', zh: '練習', cat: 'action', emoji: '🍳', tip: '學煮飯、彈琴都需要大量練習', ex: 'You are learning to cook. You need a lot of practice!' },
+      { id: 'v5', word: 'library', pos: 'n. 名詞', zh: '圖書館', cat: 'place', emoji: '📚', tip: '喜歡看書(reading)週末就會去的地方', ex: 'I like reading. I go to the library every weekend.' },
+      { id: 'v6', word: 'hospital', pos: 'n. 名詞', zh: '醫院', cat: 'place', emoji: '🏥', tip: '生病看醫生或探病去的地方', ex: 'The hospital is next to the school.' },
+      { id: 'v7', word: 'post office', pos: 'n. 名詞', zh: '郵局', cat: 'place', emoji: '📮', tip: '寄信、寄包裹的地方', ex: 'Can you help me mail this card at the post office?' },
+      { id: 'v8', word: 'holiday', pos: 'n. 名詞', zh: '假日；節日', cat: 'life', emoji: '🎉', tip: '放假不用上學的日子', ex: 'Yesterday was a holiday, and I went on a trip.' },
+      { id: 'v9', word: 'sandcastle', pos: 'n. 名詞', zh: '沙堡', cat: 'life', emoji: '🏰', tip: 'sand(沙子) + castle(城堡) = 沙堡', ex: 'Did you make a sandcastle on the beach?' },
+      { id: 'v10', word: 'minute', pos: 'n. 名詞', zh: '分鐘', cat: 'life', emoji: '⏱️', tip: '60秒等於 1 minute', ex: 'We need to walk for 5 minutes to get to the bus stop.' },
+      { id: 'v11', word: 'bus stop', pos: 'n. 名詞', zh: '公車站牌', cat: 'place', emoji: '🚏', tip: '等公車(bus)停下來(stop)的地方', ex: 'Bus 203 is coming in 10 minutes at the bus stop.' },
+      { id: 'v12', word: 'street', pos: 'n. 名詞', zh: '街道', cat: 'place', emoji: '🛣️', tip: '路名常見 Pink Street（粉紅街）', ex: 'Go along Green Road and turn left at Pink Street.' },
+      { id: 'v13', word: 'turn left', pos: 'v. 片語', zh: '向左轉', cat: 'place', emoji: '⬅️', tip: 'left 是左邊，right 是右邊', ex: 'Walk two blocks and turn left at the corner.' },
+      { id: 'v14', word: 'next to', pos: 'prep. 片語', zh: '在…旁邊', cat: 'place', emoji: '🏫', tip: '緊鄰在隔壁的意思', ex: 'The school is next to the hospital.' },
+      { id: 'v15', word: 'free', pos: 'adj. 形容詞', zh: '免費的；有空的', cat: 'life', emoji: '🆓', tip: '海報上寫 FOR FREE 就是免費！', ex: 'Take a flower home FOR FREE!' },
+      { id: 'v16', word: 'invite', pos: 'v. 動詞', zh: '邀請', cat: 'action', emoji: '💌', tip: '邀請朋友來參加派對', ex: 'Ken made a card to invite his friends to the party.' },
+      { id: 'v17', word: 'handsome', pos: 'adj. 形容詞', zh: '英俊的；帥氣的', cat: 'action', emoji: '😎', tip: '形容男生長得很帥', ex: 'Was Tom handsome before? Yes, he is handsome now.' },
+      { id: 'v18', word: 'cook', pos: 'v. / n.', zh: '煮飯；廚師', cat: 'action', emoji: '👨‍🍳', tip: '在廚房做菜', ex: 'Judy is learning to cook fish.' },
+      { id: 'v19', word: 'taxi', pos: 'n. 名詞', zh: '計程車', cat: 'life', emoji: '🚕', tip: '搭計程車是 by taxi', ex: 'No, I won\'t drive. I will go by taxi.' },
+      { id: 'v20', word: 'weekend', pos: 'n. 名詞', zh: '週末（六、日）', cat: 'life', emoji: '📅', tip: 'week(週) + end(結束) = 週末', ex: 'I go to the library every weekend.' }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. 第一關：10 題單字小測（三選一）
+    // ---------------------------------------------------------
+    const VOCAB_QUIZ_DATA = [
+      {
+        id: 'vq1',
+        source: '第一關：單字小測 #1',
+        category: '生活與旅遊單字',
+        question: 'Jane: I have two brothers and seven sisters.\nJoe: Wow! You have a big ________.',
+        clue: 'two brothers and seven sisters（兩個哥哥和七個姊妹）',
+        options: ['home', 'house', 'family'],
+        answer: 2,
+        explanation: '句意說「我有兩個哥哥和七個姊妹」，所以有一個很大的「家庭(family)」。'
+      },
+      {
+        id: 'vq2',
+        source: '第一關：單字小測 #2',
+        category: '生活與旅遊單字',
+        question: 'Sandy: Did you buy any ________ for Jane\'s birthday?\nKitty: Yes, I bought her a dress.',
+        clue: 'for Jane\'s birthday（為了珍的生日）/ bought her a dress（買一件洋裝）',
+        options: ['card', 'gift', 'party'],
+        answer: 1,
+        explanation: '為了生日買了一件洋裝，所以問的是有沒有買生日「禮物(gift)」。'
+      },
+      {
+        id: 'vq3',
+        source: '第一關：單字小測 #3',
+        category: '地點與場所單字',
+        question: 'I like reading. That\'s why I go to the ________ every weekend.',
+        clue: 'like reading（喜歡閱讀）',
+        options: ['library', 'hospital', 'post office'],
+        answer: 0,
+        explanation: '喜歡「閱讀(reading)」，所以每個週末都會去「圖書館(library)」。hospital 是醫院，post office 是郵局。'
+      },
+      {
+        id: 'vq4',
+        source: '第一關：單字小測 #4',
+        category: '動作與生活單字',
+        question: 'Judy: I\'m learning to cook. Here, try this fish.\nBen: Hmm... You need a lot of ________!',
+        clue: 'learning to cook（正在學煮飯）',
+        options: ['night', 'scooter', 'practice'],
+        answer: 2,
+        explanation: '剛開始學煮飯還不太好吃，所以需要大量的「練習(practice)」。'
+      },
+      {
+        id: 'vq5',
+        source: '第一關：單字小測 #5',
+        category: '地點與場所單字',
+        question: 'This ________ is clean and beautiful. Many people come here to swim in summer.',
+        clue: 'swim in summer（夏天游泳）',
+        options: ['beach', 'kitchen', 'classroom'],
+        answer: 0,
+        explanation: '夏天大家會去游泳、乾淨又美麗的地方是「海灘(beach)」。'
+      },
+      {
+        id: 'vq6',
+        source: '第一關：單字小測 #6',
+        category: '生活與旅遊單字',
+        question: 'Yesterday was a ________, so we didn\'t go to school. We went on a trip!',
+        clue: 'didn\'t go to school（不用去上學）',
+        options: ['minute', 'holiday', 'street'],
+        answer: 1,
+        explanation: '不用上學而且去旅遊的日子就是「假日(holiday)」。'
+      },
+      {
+        id: 'vq7',
+        source: '第一關：單字小測 #7',
+        category: '地點與場所單字',
+        question: 'We need to walk for 5 minutes to get to the ________ to take Bus 203.',
+        clue: 'take Bus 203（搭 203 號公車）',
+        options: ['bus stop', 'flower shop', 'living room'],
+        answer: 0,
+        explanation: '要搭 203 號公車，必須走到「公車站牌(bus stop)」。'
+      },
+      {
+        id: 'vq8',
+        source: '第一關：單字小測 #8',
+        category: '生活與旅遊單字',
+        question: 'The kids played on the beach and made a big ________.',
+        clue: 'played on the beach（在海灘上玩）',
+        options: ['sandcastle', 'sofa', 'dress'],
+        answer: 0,
+        explanation: '在海灘上用沙子堆出來的就是「沙堡(sandcastle)」。'
+      },
+      {
+        id: 'vq9',
+        source: '第一關：單字小測 #9',
+        category: '生活與旅遊單字',
+        question: 'Come to Ken\'s Flower Shop! You can take a flower home FOR ________! You don\'t need to pay.',
+        clue: 'don\'t need to pay（不用付錢）',
+        options: ['LATE', 'FREE', 'SHORT'],
+        answer: 1,
+        explanation: '不用付錢就是「免費的(FOR FREE)」。'
+      },
+      {
+        id: 'vq10',
+        source: '第一關：單字小測 #10',
+        category: '地點與場所單字',
+        question: 'Sue is sick. She needs to see a doctor at the ________.',
+        clue: 'sick（生病）/ see a doctor（看醫生）',
+        options: ['library', 'beach', 'hospital'],
+        answer: 2,
+        explanation: '生病看醫生要去「醫院(hospital)」。'
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 3. 第二關：6 大文法學習主題與檢查題（每主題 3 題，共 18 題）
+    // ---------------------------------------------------------
+    const GRAMMAR_TOPICS = [
+      {
+        id: 'g1',
+        shortTitle: '1. 選擇疑問詞 Which',
+        title: '主題一：二選一疑問詞 Which（哪一個？）',
+        badge: '必考疑問詞',
+        formula: '看到句尾有「A or B（二選一）」，開頭就選 Which！',
+        explain: '當問句提供兩個明確的選項讓對方挑一個時（例如：黑車還是白車？香蕉還是橘子？），英文要用 Which（哪一個）。',
+        compare: [
+          { wrong: 'When did you buy, the black car or the white car?', right: 'Which did you buy, the black car or the white car?', note: 'When 問時間，二選一要用 Which！' },
+          { wrong: 'Where do you like, bananas or oranges?', right: 'Which do you like, bananas or oranges?', note: 'Where 問地點，二選一要用 Which！' }
+        ],
+        questions: [
+          {
+            id: 'g1_q1', source: '第二關：文法主題1 #1', category: '疑問詞 Which',
+            question: '________ did you buy, the black car or the white car?',
+            clue: 'the black car or the white car（黑車還是白車）',
+            options: ['When', 'Which', 'Where'], answer: 1,
+            explanation: '句尾出現「the black car or the white car（二選一）」，所以疑問詞要選 Which（哪一輛）。'
+          },
+          {
+            id: 'g1_q2', source: '第二關：文法主題1 #2', category: '疑問詞 Which',
+            question: '________ do you want to drink, coffee or tea?',
+            clue: 'coffee or tea（咖啡還是茶）',
+            options: ['Which', 'Who', 'How'], answer: 0,
+            explanation: '在咖啡和茶之間選一個，要用 Which（哪一種）。'
+          },
+          {
+            id: 'g1_q3', source: '第二關：文法主題1 #3', category: '疑問詞 Which',
+            question: '________ is your favorite subject, English or math?',
+            clue: 'English or math（英文還是數學）',
+            options: ['Where', 'When', 'Which'], answer: 2,
+            explanation: '在英文和數學兩科之中選擇，疑問詞用 Which。'
+          }
+        ]
+      },
+      {
+        id: 'g2',
+        shortTitle: '2. 過去式時間密碼',
+        title: '主題二：過去式動詞變化（yesterday / last year / did）',
+        badge: '高頻必考時態',
+        formula: '看到 yesterday / last year / did 問句 ➔ 回答動詞要用「過去式」！',
+        explain: '只要事情發生在過去，動詞就要變成過去式。篩選測驗最愛考「不規則變化」，一定要認得這 5 組常客：draw → drew（畫）、teach → taught（教）、go → went（去）、buy → bought（買）、swim → swam（游泳）。',
+        compare: [
+          { wrong: 'What did you draw? — I draw two rabbits.', right: 'What did you draw? — I drew two rabbits.', note: '問句用 did 問過去，回答要把 draw 變成過去式 drew！' },
+          { wrong: 'I teach math last year, but I teach music now.', right: 'I taught math last year, but I teach music now.', note: 'last year 是去年（過去），teach 要變成 taught！' }
+        ],
+        questions: [
+          {
+            id: 'g2_q1', source: '第二關：文法主題2 #1', category: '過去式動詞',
+            question: 'David: What did you draw on the card?\nJenny: I ________ two rabbits.',
+            clue: 'did you draw（did 代表過去式）',
+            options: ['am drawing', 'will draw', 'drew'], answer: 2,
+            explanation: '問句用 did 詢問「你剛剛畫了什麼」，回答要用 draw 的過去式 drew。'
+          },
+          {
+            id: 'g2_q2', source: '第二關：文法主題2 #2', category: '過去式動詞',
+            question: 'May: What do you teach at that school?\nWilly: I ________ math last year, but I teach music now.',
+            clue: 'last year（去年）',
+            options: ['teach', 'taught', 'will teach'], answer: 1,
+            explanation: '前半句有時間關鍵字 last year（去年），所以 teach 要用過去式 taught。'
+          },
+          {
+            id: 'g2_q3', source: '第二關：文法主題2 #3', category: '過去式動詞',
+            question: 'Willy ________ to Fulong and swam all afternoon yesterday.',
+            clue: 'yesterday（昨天）/ swam（過去式）',
+            options: ['go', 'goes', 'went'], answer: 2,
+            explanation: '句尾有 yesterday（昨天），且後面連接過去式 swam，所以 go 要用過去式 went。'
+          }
+        ]
+      },
+      {
+        id: 'g3',
+        shortTitle: '3. 過去式 Was / Were',
+        title: '主題三：過去式 Be 動詞（Was / Were vs. Did）',
+        badge: '超級大陷阱',
+        formula: '看到 before（以前）＋ 形容詞（handsome / dirty），沒有動作 ➔ 用 Was / Were！',
+        explain: '很多同學看到過去時間就無腦選 Did，這是錯的！如果句子裡只有「形容詞」（例如 handsome 帥的、dirty 髒的、at home 在家），沒有一般動作，就要用過去式 Be 動詞：單數用 Was，複數用 Were。',
+        compare: [
+          { wrong: 'Did Tom handsome before?', right: 'Was Tom handsome before?', note: 'handsome 是形容詞，Tom 是單數，要用 Was！' },
+          { wrong: 'The beach is dirty last year, but it is clean now.', right: 'The beach was dirty last year, but it is clean now.', note: 'last year 配形容詞 dirty，單數用 was！' }
+        ],
+        questions: [
+          {
+            id: 'g3_q1', source: '第二關：文法主題3 #1', category: '過去式 Be 動詞',
+            question: 'Mary: ________ Tom handsome before?\nKen: No, but he is NOW.',
+            clue: 'handsome（形容詞）/ before（以前）',
+            options: ['Is', 'Did', 'Was'], answer: 2,
+            explanation: '句尾有 before（以前），且 handsome 是形容詞不是動作，主詞 Tom 為單數，故選 Was。'
+          },
+          {
+            id: 'g3_q2', source: '第二關：文法主題3 #2', category: '過去式 Be 動詞',
+            question: 'The beach ________ dirty last year, but it\'s clean now.',
+            clue: 'dirty（形容詞）/ last year（去年）',
+            options: ['was', 'were', 'did'], answer: 0,
+            explanation: 'last year（去年）是過去時間，The beach 是單數名詞且後面是形容詞 dirty，所以用 was。'
+          },
+          {
+            id: 'g3_q3', source: '第二關：文法主題3 #3', category: '過去式 Be 動詞',
+            question: 'I called you yesterday, but you ________ not at home.',
+            clue: 'yesterday（昨天）/ you（主詞）',
+            options: ['was', 'were', 'are'], answer: 1,
+            explanation: 'yesterday（昨天）是過去式，主詞是 you，過去式 Be 動詞要搭配 were。'
+          }
+        ]
+      },
+      {
+        id: 'g4',
+        shortTitle: '4. 未來式 will + 原形',
+        title: '主題四：未來式（will + 原形動詞 / won\'t）',
+        badge: '送分必拿題',
+        formula: '看到 will / won\'t（還沒發生的事）➔ 後面永遠接「原形動詞」！',
+        explain: '表示「將要去做…」時，使用助動詞 will，否定縮寫為 won\'t（= will not）。不管主詞是誰，will 後面的動詞絕對不能加 s、ed 或 ing，保持最乾淨的「原形動詞」。',
+        compare: [
+          { wrong: 'No, I won\'t. I went by taxi.', right: 'No, I won\'t. I will go by taxi.', note: '前句說 won\'t（將不會），代表還沒出發，後句繼續用 will go！' },
+          { wrong: 'Bus 203 will takes us there.', right: 'Bus 203 will take us there.', note: 'will 後面要接原形動詞 take，不能加 s！' }
+        ],
+        questions: [
+          {
+            id: 'g4_q1', source: '第二關：文法主題4 #1', category: '未來式 will',
+            question: 'May: Will you drive to Lulu\'s?\nWilly: No, I won\'t. I ________ by taxi.',
+            clue: 'Will you... / No, I won\'t（還沒出發）',
+            options: ['go', 'went', 'will go'], answer: 2,
+            explanation: 'May 問「你待會會開車去嗎？」，Willy 回答「不，我不會，我將搭計程車去」，用未來式 will go。'
+          },
+          {
+            id: 'g4_q2', source: '第二關：文法主題4 #2', category: '未來式 will',
+            question: 'The boy and the girl ________ back to the beach tomorrow.',
+            clue: 'tomorrow（明天）',
+            options: ['came', 'will come', 'comes'], answer: 1,
+            explanation: 'tomorrow（明天）表示未來時間，因此用 will come。'
+          },
+          {
+            id: 'g4_q3', source: '第二關：文法主題4 #3', category: '未來式 will',
+            question: 'Don\'t worry. Bus 203 will ________ us to Fun Gym.',
+            clue: 'will（助動詞）',
+            options: ['take', 'took', 'taking'], answer: 0,
+            explanation: '助動詞 will 後面一定要接「原形動詞」，所以選 take。'
+          }
+        ]
+      },
+      {
+        id: 'g5',
+        shortTitle: '5. 問路與方位介系詞',
+        title: '主題五：問路與方位（Go along / turn left / next to）',
+        badge: '地圖題必考',
+        formula: 'Go along（沿著走）➔ turn left（左轉）➔ next to（在…旁邊）',
+        explain: '閱讀測驗一定會考一題「看地圖找位置」！只要看懂三個指令：(1) Go along + 路名（沿著這條路直走）、(2) turn left / right（左轉 / 右轉）、(3) next to（在某建築物隔壁）。',
+        hasMapSvg: true,
+        compare: [
+          { wrong: 'Go along Green Road and turn right at Pink Street.', right: 'Go along Green Road and turn left at Pink Street.', note: '看清楚人物面對的方向，向左轉是 turn left！' }
+        ],
+        questions: [
+          {
+            id: 'g5_q1', source: '第二關：文法主題5 #1', category: '問路與方位',
+            question: 'Sue: Excuse me! ________ do I get to Hope Hospital?\nWilly: Go along Green Road and turn left.',
+            clue: 'Go along Green Road and turn left（在指路）',
+            options: ['What', 'How', 'Who'], answer: 1,
+            explanation: '詢問「如何到達某地」的固定句型是 How do I get to...?。'
+          },
+          {
+            id: 'g5_q2', source: '第二關：文法主題5 #2', category: '問路與方位',
+            question: 'Go ________ Green Road for two blocks, and you will see the library.',
+            clue: 'Green Road（道路名稱）',
+            options: ['along', 'under', 'from'], answer: 0,
+            explanation: '「沿著」某條路直走，英文固定用 Go along + 路名。'
+          },
+          {
+            id: 'g5_q3', source: '第二關：文法主題5 #3', category: '問路與方位',
+            question: 'Look at the map! The hospital is ________ to the school. They are side by side.',
+            clue: 'side by side（緊鄰在一起）',
+            options: ['next', 'between', 'behind'], answer: 0,
+            explanation: '兩棟建築物緊鄰在隔壁，「在…旁邊」是 next to。'
+          }
+        ]
+      },
+      {
+        id: 'g6',
+        shortTitle: '6. 交通方式與時間',
+        title: '主題六：交通方式（by taxi / take Bus / walk）',
+        badge: '對話理解核心',
+        formula: '句尾放交通工具用「by + 交通工具」；當動詞用「take + Bus / walk」',
+        explain: '表達搭車或走路有兩種常見寫法：(1) 放在句尾當方式：by bike（騎腳踏車）、by taxi（搭計程車）、by plane（搭飛機）；(2) 當作動作：take Bus 203（搭 203 號公車）、walk for 5 minutes（走路 5 分鐘）。',
+        compare: [
+          { wrong: 'I went to school by a bike.', right: 'I went to school by bike.', note: 'by 後面直接加交通工具，中間不要加 a 或 the！' },
+          { wrong: 'We can by Bus 101 here.', right: 'We can take Bus 101 here.', note: 'can 後面需要動詞，搭乘公車要用動詞 take！' }
+        ],
+        questions: [
+          {
+            id: 'g6_q1', source: '第二關：文法主題6 #1', category: '交通方式',
+            question: 'A: How did you go to Taipei?\nB: I went there ________ plane.',
+            clue: 'How（問交通方式）/ plane（飛機）',
+            options: ['by', 'on', 'take'], answer: 0,
+            explanation: '句尾直接接交通工具 plane（飛機），介系詞要用 by（by plane 搭飛機）。'
+          },
+          {
+            id: 'g6_q2', source: '第二關：文法主題6 #2', category: '交通方式',
+            question: 'We can ________ Bus 203 to Fun Gym. It is coming in 10 minutes.',
+            clue: 'can（助動詞後接原形動詞）/ Bus 203',
+            options: ['by', 'take', 'walk'], answer: 1,
+            explanation: 'can 後面需要一個原形動詞，「搭乘公車」要用動詞 take。'
+          },
+          {
+            id: 'g6_q3', source: '第二關：文法主題6 #3', category: '交通方式',
+            question: 'The bus stop is very close. We just need to ________ for 5 minutes.',
+            clue: 'for 5 minutes（5分鐘）',
+            options: ['walk', 'by', 'taxi'], answer: 0,
+            explanation: 'to 後面要接原形動詞，「走路 5 分鐘」是 walk for 5 minutes。'
+          }
+        ]
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 4. 第三關：20 題篩選測驗概念模擬練習（不含聽力，完全比照正式考題架構）
+    // ---------------------------------------------------------
+    const MOCK_TEST_QUESTIONS = [
+      // === 第一大題：字詞選擇（第 1–6 題） ===
+      {
+        id: 'm1', section: '一、字詞選擇（第 1–6 題）', category: '生活與旅遊單字',
+        question: '1. Kevin has four brothers and three sisters. He has a very big ________.',
+        clue: 'four brothers and three sisters（四個哥哥和三個姊妹）',
+        options: ['family', 'house', 'hospital'], answer: 0,
+        explanation: '有四個哥哥和三個姊妹，表示他有一個很大的「家庭(family)」。'
+      },
+      {
+        id: 'm2', section: '一、字詞選擇（第 1–6 題）', category: '生活與旅遊單字',
+        question: '2. Tomorrow is Mom\'s birthday. Let\'s buy a nice ________ for her.',
+        clue: 'Mom\'s birthday（媽媽的生日）/ buy（買）',
+        options: ['gift', 'street', 'minute'], answer: 0,
+        explanation: '明天是媽媽生日，要買一份漂亮的「禮物(gift)」送她。'
+      },
+      {
+        id: 'm3', section: '一、字詞選擇（第 1–6 題）', category: '地點與場所單字',
+        question: '3. Many ________ come to this clean beach to swim and play in summer.',
+        clue: 'Many（許多的…）/ come to this clean beach（來到這片海灘）',
+        options: ['dollars', 'people', 'houses'], answer: 1,
+        explanation: '夏天有很多「人們(people)」會來到海灘游泳玩水。dollars 是元，houses 是房子。'
+      },
+      {
+        id: 'm4', section: '一、字詞選擇（第 1–6 題）', category: '動作與生活單字',
+        question: '4. Amy: I\'m learning to play the guitar, but it\'s difficult.\nBen: Keep going! You just need more ________.',
+        clue: 'learning to play the guitar（正在學彈吉他）',
+        options: ['practice', 'holiday', 'taxi'], answer: 0,
+        explanation: '剛學吉他覺得很難，需要更多的「練習(practice)」。'
+      },
+      {
+        id: 'm5', section: '一、字詞選擇（第 1–6 題）', category: '地點與場所單字',
+        question: '5. There are thousands of books in the ________. Students like to read there.',
+        clue: 'thousands of books（成千上萬的書）/ read（閱讀）',
+        options: ['post office', 'library', 'bus stop'], answer: 1,
+        explanation: '有很多書、學生喜歡去那裡看書的地方是「圖書館(library)」。'
+      },
+      {
+        id: 'm6', section: '一、字詞選擇（第 1–6 題）', category: '地點與場所單字',
+        question: '6. Walk along this road for three ________, and you will see the train station.',
+        clue: 'Walk along this road for three...（沿著這條路走三…）',
+        options: ['minutes', 'sandcastles', 'gifts'], answer: 0,
+        explanation: '沿著這條路走三「分鐘(minutes)」，就會看到火車站。'
+      },
+
+      // === 第二大題：文法句型（第 7–14 題） ===
+      {
+        id: 'm7', section: '二、文法句型（第 7–14 題）', category: '疑問詞 Which',
+        question: '7. ________ do you like, the red dress or the blue dress?',
+        clue: 'the red dress or the blue dress（紅洋裝還是藍洋裝，二選一）',
+        options: ['Where', 'Which', 'When'], answer: 1,
+        explanation: '句尾出現「紅洋裝還是藍洋裝」二選一，疑問詞必選 Which（哪一件）。'
+      },
+      {
+        id: 'm8', section: '二、文法句型（第 7–14 題）', category: '過去式動詞',
+        question: '8. Mia: What did you draw in art class?\nLeo: I ________ a cute dog.',
+        clue: 'did you draw（did 詢問過去發生的事）',
+        options: ['draw', 'will draw', 'drew'], answer: 2,
+        explanation: '問句用 did 詢問「你畫了什麼」，回答要用 draw 的過去式 drew。'
+      },
+      {
+        id: 'm9', section: '二、文法句型（第 7–14 題）', category: '未來式 will',
+        question: '9. Dad: Will you take the train to Tainan?\nMom: No, I won\'t. I ________ by bus.',
+        clue: 'No, I won\'t（還沒出發，未來式否定）',
+        options: ['went', 'go', 'will go'], answer: 2,
+        explanation: '媽媽說「不，我不會（搭火車），我將搭公車去」，事情還沒發生，用未來式 will go。'
+      },
+      {
+        id: 'm10', section: '二、文法句型（第 7–14 題）', category: '過去式動詞',
+        question: '10. Ms. Lin ________ English at our school last year, but she teaches music now.',
+        clue: 'last year（去年）',
+        options: ['teaches', 'taught', 'will teach'], answer: 1,
+        explanation: '前半句有時間關鍵字 last year（去年），所以 teach 要改用過去式 taught。'
+      },
+      {
+        id: 'm11', section: '二、文法句型（第 7–14 題）', category: '過去式 Be 動詞',
+        question: '11. Tina: ________ Nick tall before?\nSam: No, he wasn\'t. He was short then, but he is very tall NOW.',
+        clue: 'tall（形容詞）/ before（以前）',
+        options: ['Was', 'Did', 'Is'], answer: 0,
+        explanation: '句尾有 before（以前），tall 是形容詞不是動作，主詞 Nick 是單數，要用 Was。'
+      },
+      {
+        id: 'm12', section: '二、文法句型（第 7–14 題）', category: '過去式 Be 動詞',
+        question: '12. The park ________ dirty two years ago, but it is very clean now.',
+        clue: 'dirty（形容詞）/ two years ago（兩年前）',
+        options: ['were', 'was', 'did'], answer: 1,
+        explanation: 'two years ago（兩年前）是過去時間，The park 是單數且後面為形容詞 dirty，選 was。'
+      },
+      {
+        id: 'm13', section: '二、文法句型（第 7–14 題）', category: '交通方式',
+        question: '13. Lisa: How did you get to the hospital?\nEric: I went there ________ taxi.',
+        clue: 'How（問交通方式）/ taxi（計程車）',
+        options: ['by', 'take', 'along'], answer: 0,
+        explanation: '句尾直接放交通工具 taxi，「搭計程車」介系詞用 by（by taxi）。'
+      },
+      {
+        id: 'm14', section: '二、文法句型（第 7–14 題）', category: '未來式 will',
+        question: '14. Hurry up! The movie will ________ in five minutes.',
+        clue: 'will（助動詞後接原形）/ in five minutes（五分鐘後）',
+        options: ['starts', 'started', 'start'], answer: 2,
+        explanation: '助動詞 will 後面一定要接「原形動詞」，所以選 start。'
+      },
+
+      // === 第三大題：綜合閱讀理解（第 15–20 題，含三大情境題組） ===
+      // 題組 A：公車路線選擇對話（第 15 題）
+      {
+        id: 'm15', section: '三、綜合閱讀理解（第 15–20 題）', category: '對話理解與交通時間',
+        passageId: 'p_bus',
+        question: '15. How will Amy and Ben get to City Zoo?',
+        clue: 'Bus 505 is coming in 5 minutes... Let\'s walk to that bus stop now.',
+        options: ['They will take Bus 102.', 'They will take Bus 505.', 'They will walk to the zoo.'], answer: 1,
+        explanation: '對話中提到 102 號公車要等 40 分鐘太久了，而 505 號公車 5 分鐘後就來，所以兩人決定走路去搭 Bus 505。'
+      },
+      // 題組 B：新店開幕海報（第 16–17 題）
+      {
+        id: 'm16', section: '三、綜合閱讀理解（第 15–20 題）', category: '海報判讀與時間計算',
+        passageId: 'p_poster',
+        question: '16. How long is the opening party?',
+        clue: '2:00–4:00 p.m.（下午 2 點到 4 點）',
+        options: ['Two hours.', 'Three hours.', 'Four hours.'], answer: 0,
+        explanation: '海報時間寫 2:00–4:00 p.m.，從 2 點到 4 點一共是 4 - 2 = 2 小時（Two hours）。'
+      },
+      {
+        id: 'm17', section: '三、綜合閱讀理解（第 15–20 題）', category: '海報判讀與關鍵字',
+        passageId: 'p_poster',
+        question: '17. Which is correct about the party?',
+        clue: 'And take a small cake home FOR FREE!',
+        options: ['The party is on Sunday.', 'People can get a free cake.', 'The party is at a flower shop.'], answer: 1,
+        explanation: '海報寫著「take a small cake home FOR FREE!（免費帶一個小蛋糕回家）」，所以 (2) 正確！派對在週六(Sat.)且地點是 Bakery(麵包店)。'
+      },
+      // 題組 C：十字路口問路與地圖判讀（第 18 題）
+      {
+        id: 'm18', section: '三、綜合閱讀理解（第 15–20 題）', category: '問路與地圖判讀',
+        passageId: 'p_map',
+        question: '18. Look at the map. Where are Anna and Leo now? (請看圖選出正確位置編號)',
+        clue: 'Go along Blue Road and turn left at Sunny Street. The library is next to the post office.',
+        options: ['位置 (1)：在 Sunny Street 左側面向路口', '位置 (2)：在 Blue Road 上方往南走', '位置 (3)：在 Blue Road 下方往北走'], answer: 2,
+        explanation: '從位置 (3) 沿著 Blue Road 往上（北）走，在 Sunny Street 向左轉（turn left），就能看到圖書館在郵局旁邊！'
+      },
+      // 題組 D：假日旅遊電話對話（第 19–20 題）
+      {
+        id: 'm19', section: '三、綜合閱讀理解（第 15–20 題）', category: '短文主旨理解',
+        passageId: 'p_chat',
+        question: '19. What is the talk mainly about?（本對話的主題是什麼？）',
+        clue: 'Yesterday was a holiday, and I went on a trip to Yilan.',
+        options: ['Making a sandcastle.', 'Kevin\'s holiday trip.', 'Cooking fish for dinner.'], answer: 1,
+        explanation: '整段對話都在聊 Kevin 昨天假日去宜蘭旅遊（holiday trip）發生的事情。'
+      },
+      {
+        id: 'm20', section: '三、綜合閱讀理解（第 15–20 題）', category: '短文細節判斷',
+        passageId: 'p_chat',
+        question: '20. Which is correct?（下列何者正確？）',
+        clue: 'I went to Wai\'ao Beach and swam all afternoon... No, it was raining.',
+        options: ['It was sunny in Yilan yesterday.', 'Grace had fish for dinner yesterday.', 'Kevin had a fun day at a beach yesterday.'], answer: 2,
+        explanation: 'Kevin 昨天去外澳海灘游泳整個下午並說 It was a fun day，所以 (3) 正確！(1) 昨天在下雨，(2) 吃魚晚餐的是 Kevin 和家人。'
+      }
+    ];
+
+    // 閱讀題組文章與圖表資料
+    const READING_PASSAGES = {
+      p_bus: {
+        title: '📖 閱讀題組一（第 15 題）：公車搭乘對話',
+        html: `
+          <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 sm:p-5 space-y-2 text-sm sm:text-base font-en leading-relaxed">
+            <p><strong>Amy:</strong> How do we get to City Zoo?</p>
+            <p><strong>Ben:</strong> We can take Bus 102 here.</p>
+            <p><strong>Amy:</strong> But we need to wait for 40 minutes for the bus.</p>
+            <p><strong>Ben:</strong> Bus 505 will take us there, too. And it's coming in 5 minutes.</p>
+            <p><strong>Amy:</strong> That's great!</p>
+            <p><strong>Ben:</strong> But we need to walk for 3 minutes to get to that bus stop.</p>
+            <p><strong>Amy:</strong> OK. Let's walk there now.</p>
+            <div class="text-xs text-slate-500 pt-2 border-t border-sky-200 font-sans">
+              📌 單字小幫手：zoo 動物園 ｜ minute 分鐘 ｜ stop 站牌
+            </div>
+          </div>
+        `
+      },
+      p_poster: {
+        title: '📖 閱讀題組二（第 16–17 題）：新店開幕邀請卡',
+        html: `
+          <div class="space-y-3">
+            <p class="text-sm text-slate-600">Lily's new bakery will open in August. She made this card to invite her friends to the party.</p>
+            <div class="max-w-md mx-auto bg-amber-50 border-4 border-double border-amber-600 rounded-2xl p-5 text-center shadow-sm font-en space-y-2">
+              <div class="text-lg sm:text-xl font-black text-amber-900">🍰 Lily's Sweet Bakery 🍰</div>
+              <div class="text-base sm:text-lg font-extrabold text-rose-700">Opening Party</div>
+              <div class="bg-white/90 py-1.5 px-3 rounded-xl font-bold text-slate-800 text-sm sm:text-base border border-amber-200">
+                2:00–4:00 p.m., Aug. 12 (Sat.)
+              </div>
+              <div class="text-sm text-slate-700 pt-1 space-y-1 font-semibold">
+                <p>☕ Have juice and bread</p>
+                <p>🎨 Draw a cute card</p>
+                <p>🎂 And take a small cake home</p>
+                <p class="text-rose-600 font-black text-base">FOR FREE !</p>
+              </div>
+              <div class="text-xs text-slate-500 pt-2">See you at Lily's Sweet Bakery 😊</div>
+            </div>
+            <div class="text-xs text-slate-500">📌 單字小幫手：bakery 麵包店 ｜ Aug. 八月 ｜ Sat. 星期六</div>
+          </div>
+        `
+      },
+      p_map: {
+        title: '📖 閱讀題組三（第 18 題）：問路對話與地圖',
+        html: `
+          <div class="space-y-4">
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-sm sm:text-base font-en space-y-1.5">
+              <p><strong>Anna:</strong> Excuse me! How do I get to Star Library?</p>
+              <p><strong>Leo:</strong> Go along Blue Road and turn left at Sunny Street. The library is next to the post office.</p>
+              <p><strong>Anna:</strong> Thank you!</p>
+            </div>
+            <!-- SVG 十字路口地圖（比照篩選測驗第23題三張圖） -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-500 mb-2 text-center">🗺️ 請對照下方十字路口位置圖（📚 = Star Library 圖書館，📮 = Post Office 郵局）</div>
+              <svg viewBox="0 0 420 230" class="w-full max-w-md mx-auto h-auto">
+                <!-- 背景草地 -->
+                <rect x="0" y="0" width="420" height="230" rx="14" fill="#F8FAFC" />
+                <!-- 十字馬路 -->
+                <rect x="180" y="10" width="52" height="210" fill="#CBD5E1" />
+                <rect x="20" y="95" width="380" height="44" fill="#CBD5E1" />
+                <!-- 道路標線 -->
+                <line x1="206" y1="15" x2="206" y2="215" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6,6" />
+                <line x1="25" y1="117" x2="395" y2="117" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6,6" />
+                <!-- 路名 -->
+                <text x="206" y="45" font-size="11" font-weight="bold" fill="#1E293B" text-anchor="middle" transform="rotate(90, 206, 45)">Blue Road</text>
+                <text x="95" y="121" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Sunny Street</text>
+                <text x="315" y="121" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Sunny Street</text>
+
+                <!-- 左上方建築：郵局 與 圖書館（在 Sunny Street 上方左側，從下方往北走左轉即達） -->
+                <rect x="95" y="42" width="72" height="46" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="2" />
+                <text x="131" y="63" font-size="16" text-anchor="middle">📮</text>
+                <text x="131" y="80" font-size="10" font-weight="bold" fill="#1E40AF" text-anchor="middle">Post Office</text>
+
+                <rect x="18" y="42" width="70" height="46" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+                <text x="53" y="63" font-size="16" text-anchor="middle">📚</text>
+                <text x="53" y="80" font-size="10" font-weight="bold" fill="#92400E" text-anchor="middle">Library</text>
+
+                <!-- 三個候選位置標記 -->
+                <!-- 位置 (1) -->
+                <circle cx="55" cy="117" r="14" fill="#EF4444" />
+                <text x="55" y="121" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">(1)</text>
+
+                <!-- 位置 (2) -->
+                <circle cx="206" cy="68" r="14" fill="#EF4444" />
+                <text x="206" y="72" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">(2)</text>
+
+                <!-- 位置 (3) 正確位置：在 Blue Road 下方往北走 -->
+                <circle cx="206" cy="175" r="15" fill="#0D9488" stroke="#FFFFFF" stroke-width="2" />
+                <text x="206" y="179" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">(3)</text>
+                <text x="206" y="205" font-size="10" font-weight="bold" fill="#0F766E" text-anchor="middle">⬆ 面向北方</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+      p_chat: {
+        title: '📖 閱讀題組四（第 19–20 題）：假日旅遊通話',
+        html: `
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-2 text-sm sm:text-base font-en leading-relaxed">
+            <p><strong>Grace:</strong> I called you yesterday, but you were not at home.</p>
+            <p><strong>Kevin:</strong> Oh, sorry. Yesterday was a holiday, and I went on a trip to Yilan.</p>
+            <p><strong>Grace:</strong> What did you do there?</p>
+            <p><strong>Kevin:</strong> I went to Wai'ao Beach and swam all afternoon there. My family and I had fish for dinner. It was a fun day.</p>
+            <p><strong>Grace:</strong> Did you make a sandcastle on the beach there?</p>
+            <p><strong>Kevin:</strong> No, it was raining.</p>
+            <div class="text-xs text-slate-500 pt-2 border-t border-amber-200 font-sans">
+              📌 單字小幫手：holiday 假日 ｜ trip 旅遊 ｜ sandcastle 沙堡
+            </div>
+          </div>
+        `
+      }
+    };
+
+    // ---------------------------------------------------------
+    // 5. 應用程式狀態管理（儲存在 localStorage）
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'remedial_g9_english_v1';
+
+    let appState = {
+      masteredVocab: [],       // 已熟記單字 id
+      correctQuestions: [],    // 已答對題目 id 列表
+      wrongQuestions: [],      // 錯題物件陣列 { id, source, category, question, clue, options, answer, userChoice, explanation, fixed }
+      fixedCount: 0,           // 已訂正消滅的題數
+      vocabQuizAnswers: {},    // 第一關單字小測作答紀錄
+      grammarAnswers: {},      // 第二關文法檢查題作答紀錄
+      mockAnswers: {},         // 第三關模擬測驗作答紀錄
+      mockSubmitted: false     // 第三關是否已交卷
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = { ...appState, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('無法讀取儲存進度', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('無法儲存進度', e);
+      }
+      updateHeaderCounters();
+    }
+
+    // ---------------------------------------------------------
+    // 6. 語音朗讀功能 (Web Speech API)
+    // ---------------------------------------------------------
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音發音功能', '⚠️');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.85; // 稍微放慢語速，適合學習扶助學生聽清楚
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // ---------------------------------------------------------
+    // 7. 提示訊息條 (取代 alert)
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg, icon = '💡') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3000);
+    }
+
+    // ---------------------------------------------------------
+    // 8. 頁籤切換與標題計數更新
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      const sections = ['guide', 'stage1', 'stage2', 'stage3', 'stage4'];
+      sections.forEach(sec => {
+        const el = document.getElementById(`section-${sec}`);
+        const btn = document.getElementById(`tab-${sec}`);
+        if (sec === tabName) {
+          el.classList.remove('hidden');
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 bg-white text-teal-800 shadow';
+        } else {
+          el.classList.add('hidden');
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-1.5 text-teal-50 hover:bg-teal-700/70';
+        }
+      });
+
+      if (tabName === 'stage4') {
+        renderWrongQuestions();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderCounters() {
+      document.getElementById('header-score').textContent = appState.correctQuestions.length;
+      const activeWrong = appState.wrongQuestions.length;
+      document.getElementById('header-wrong-count').textContent = activeWrong;
+      document.getElementById('mastered-count').textContent = appState.masteredVocab.length;
+
+      const navBadge = document.getElementById('nav-badge-wrong');
+      if (activeWrong > 0) {
+        navBadge.textContent = activeWrong;
+        navBadge.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+      }
+    }
+
+    // 記錄答對或答錯題目（自動同步至第四關）
+    function recordQuestionResult(qObj, userChoiceIndex) {
+      const isCorrect = userChoiceIndex === qObj.answer;
+      if (isCorrect) {
+        if (!appState.correctQuestions.includes(qObj.id)) {
+          appState.correctQuestions.push(qObj.id);
+        }
+      } else {
+        // 避免重複加入同一題，若已存在則更新選項
+        const existingIdx = appState.wrongQuestions.findIndex(item => item.id === qObj.id);
+        const wrongEntry = {
+          id: qObj.id,
+          source: qObj.source || '測驗練習',
+          category: qObj.category || '核心概念',
+          question: qObj.question,
+          clue: qObj.clue || '',
+          options: qObj.options,
+          answer: qObj.answer,
+          userChoice: userChoiceIndex,
+          explanation: qObj.explanation
+        };
+        if (existingIdx >= 0) {
+          appState.wrongQuestions[existingIdx] = wrongEntry;
+        } else {
+          appState.wrongQuestions.unshift(wrongEntry);
+        }
+      }
+      saveState();
+    }
+
+    // ---------------------------------------------------------
+    // 9. 渲染第一關：單字翻轉卡 & 10題單字小測
+    // ---------------------------------------------------------
+    let currentVocabFilter = 'all';
+
+    function switchStage1Mode(mode) {
+      const cardsView = document.getElementById('stage1-cards-view');
+      const quizView = document.getElementById('stage1-quiz-view');
+      const btnCards = document.getElementById('s1-btn-cards');
+      const btnQuiz = document.getElementById('s1-btn-quiz');
+
+      if (mode === 'cards') {
+        cardsView.classList.remove('hidden');
+        quizView.classList.add('hidden');
+        btnCards.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white shadow transition';
+        btnQuiz.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        cardsView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        btnQuiz.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white shadow transition';
+        btnCards.className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function filterVocab(cat) {
+      currentVocabFilter = cat;
+      document.querySelectorAll('.vocab-filter-btn').forEach(btn => {
+        btn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
+      });
+      event.target.className = 'vocab-filter-btn active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white';
+      renderVocabCards();
+    }
+
+    function renderVocabCards() {
+      const grid = document.getElementById('vocab-grid');
+      const list = currentVocabFilter === 'all'
+        ? VOCAB_DATA
+        : VOCAB_DATA.filter(v => v.cat === currentVocabFilter);
+
+      grid.innerHTML = list.map(v => {
+        const isMastered = appState.masteredVocab.includes(v.id);
+        return `
+          <div class="perspective-1000 h-64 cursor-pointer" onclick="flipCard('${v.id}')">
+            <div id="card-inner-${v.id}" class="relative w-full h-full transform-style-3d">
+              <!-- 正面 -->
+              <div class="absolute inset-0 backface-hidden bg-white rounded-3xl p-5 border-2 ${isMastered ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200'} shadow-sm flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">${v.pos}</span>
+                  <button onclick="event.stopPropagation(); toggleMasteredVocab('${v.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg border transition ${isMastered ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-slate-400 border-slate-200 hover:text-emerald-600'}">
+                    ${isMastered ? '✅ 已熟記' : '☆ 標記熟記'}
+                  </button>
+                </div>
+
+                <div class="text-center my-auto space-y-1.5">
+                  <div class="text-3xl">${v.emoji}</div>
+                  <div class="font-en text-2xl font-black text-slate-800 tracking-tight">${v.word}</div>
+                  <p class="text-xs text-slate-400">點擊卡片翻面看中文</p>
+                </div>
+
+                <button onclick="event.stopPropagation(); speakText('${v.word.replace(/'/g, "\\'")}')" class="w-full py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                  <span>🔊 聽單字發音</span>
+                </button>
+              </div>
+
+              <!-- 背面 -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-teal-700 to-emerald-700 text-white rounded-3xl p-5 shadow-md flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between border-b border-white/20 pb-2">
+                    <span class="font-en font-extrabold text-lg">${v.word}</span>
+                    <span class="text-amber-300 font-black text-base">${v.zh}</span>
+                  </div>
+                  <p class="text-xs text-teal-100 mt-2">💡 記憶提示：${v.tip}</p>
+                  <p class="font-en text-xs sm:text-sm bg-black/20 p-2.5 rounded-xl mt-2.5 leading-relaxed">
+                    "${v.ex}"
+                  </p>
+                </div>
+
+                <button onclick="event.stopPropagation(); speakText('${v.ex.replace(/'/g, "\\'")}')" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                  <span>🔊 聽例句朗讀</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function flipCard(id) {
+      const inner = document.getElementById(`card-inner-${id}`);
+      if (inner) {
+        inner.classList.toggle('rotate-y-180');
+      }
+    }
+
+    function toggleMasteredVocab(id) {
+      const idx = appState.masteredVocab.indexOf(id);
+      if (idx >= 0) {
+        appState.masteredVocab.splice(idx, 1);
+      } else {
+        appState.masteredVocab.push(id);
+        showToast('太棒了！又熟記一個高頻單字！', '🌟');
+      }
+      saveState();
+      renderVocabCards();
+    }
+
+    function renderVocabQuiz() {
+      const container = document.getElementById('vocab-quiz-container');
+      container.innerHTML = VOCAB_QUIZ_DATA.map((q, idx) => {
+        const userAns = appState.vocabQuizAnswers[q.id];
+        const answered = userAns !== undefined;
+        return renderSinglePracticeCard(q, idx + 1, userAns, answered, 'answerVocabQuiz');
+      }).join('');
+    }
+
+    function answerVocabQuiz(qId, optIdx) {
+      if (appState.vocabQuizAnswers[qId] !== undefined) return;
+      appState.vocabQuizAnswers[qId] = optIdx;
+      const qObj = VOCAB_QUIZ_DATA.find(item => item.id === qId);
+      recordQuestionResult(qObj, optIdx);
+
+      if (optIdx === qObj.answer) {
+        showToast('答對了！單字理解很精準喔！', '🎉');
+      } else {
+        showToast('沒關係！已幫你把這題存進第四關錯題本囉！', '📝');
+      }
+      renderVocabQuiz();
+    }
+
+    function resetVocabQuiz() {
+      appState.vocabQuizAnswers = {};
+      saveState();
+      renderVocabQuiz();
+      showToast('單字小測已重置，可以重新挑戰！', '🔄');
+    }
+
+    // 共用即時練習題卡片產生器（第一關 & 第二關使用）
+    function renderSinglePracticeCard(q, num, userAns, answered, handlerName) {
+      return `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border ${answered ? (userAns === q.answer ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'} shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="font-en text-base sm:text-lg font-bold text-slate-800 whitespace-pre-line leading-relaxed">
+              <span class="inline-block bg-slate-800 text-white text-xs px-2.5 py-0.5 rounded-lg mr-2 align-middle">第 ${num} 題</span>${q.question}
+            </div>
+            <button onclick="toggleClue('${q.id}')" class="shrink-0 text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-xl transition">
+              💡 關鍵字提示
+            </button>
+          </div>
+
+          <div id="clue-${q.id}" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm px-3.5 py-2 rounded-xl font-bold">
+            🔍 偵探線索：注意看題目裡的 <span class="clue-highlight">${q.clue}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${q.options.map((opt, i) => {
+              let btnStyle = 'bg-slate-50 hover:bg-teal-50 border-slate-200 text-slate-800';
+              let icon = '';
+              if (answered) {
+                if (i === q.answer) {
+                  btnStyle = 'bg-emerald-500 border-emerald-600 text-white font-black shadow-sm';
+                  icon = ' ✅';
+                } else if (i === userAns) {
+                  btnStyle = 'bg-rose-500 border-rose-600 text-white font-bold';
+                  icon = ' ❌';
+                } else {
+                  btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-70';
+                }
+              }
+              return `
+                <button onclick="${handlerName}('${q.id}', ${i})" ${answered ? 'disabled' : ''} class="p-3.5 rounded-2xl border-2 text-left font-en font-bold text-sm sm:text-base transition flex items-center justify-between ${btnStyle}">
+                  <span>(${i + 1}) ${opt}</span>
+                  <span>${icon}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${answered ? `
+            <div class="p-4 rounded-2xl ${userAns === q.answer ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'} text-sm space-y-1">
+              <div class="font-black">${userAns === q.answer ? '🎉 太棒了，答對了！' : '💪 再接再厲！這題已自動收入第四關錯題本：'}</div>
+              <p class="leading-relaxed">${q.explanation}</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function toggleClue(id) {
+      const el = document.getElementById(`clue-${id}`);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 10. 渲染第二關：6 大文法學習主題與檢查題
+    // ---------------------------------------------------------
+    let currentGrammarIndex = 0;
+
+    function renderGrammarSection() {
+      const tabsContainer = document.getElementById('grammar-topic-tabs');
+      tabsContainer.innerHTML = GRAMMAR_TOPICS.map((topic, idx) => {
+        const active = idx === currentGrammarIndex;
+        // 計算該主題完成題數
+        const doneCount = topic.questions.filter(q => appState.grammarAnswers[q.id] !== undefined).length;
+        return `
+          <button onclick="selectGrammarTopic(${idx})" class="p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between ${active ? 'bg-indigo-600 border-indigo-600 text-white shadow-md' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50'}">
+            <span class="text-xs font-black leading-snug">${topic.shortTitle}</span>
+            <span class="text-[11px] mt-1.5 font-bold ${active ? 'text-indigo-200' : 'text-slate-400'}">完成 ${doneCount}/3 題</span>
+          </button>
+        `;
+      }).join('');
+
+      const topic = GRAMMAR_TOPICS[currentGrammarIndex];
+      const panel = document.getElementById('grammar-content-panel');
+
+      panel.innerHTML = `
+        <!-- 文法公式與講解卡 -->
+        <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 border-indigo-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="bg-indigo-100 text-indigo-800 font-black text-xs px-3 py-1 rounded-full">${topic.badge}</span>
+            <span class="text-xs text-slate-400 font-bold">主題 ${currentGrammarIndex + 1} / 6</span>
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-black text-slate-800">${topic.title}</h3>
+
+          <!-- 超白話口訣框 -->
+          <div class="bg-gradient-to-r from-amber-100 to-yellow-100 border-l-4 border-amber-500 p-4 rounded-r-2xl">
+            <div class="text-xs font-extrabold text-amber-900 mb-1">⚡ 老師破題口訣：</div>
+            <div class="text-base sm:text-lg font-black text-slate-900">${topic.formula}</div>
+          </div>
+
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${topic.explain}</p>
+
+          ${topic.hasMapSvg ? `
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div class="text-xs font-bold text-slate-600 mb-2 text-center">🗺️ 問路方向圖解：沿著路直走 (Go along) ➔ 左轉 (turn left)</div>
+              <svg viewBox="0 0 320 130" class="w-full max-w-xs mx-auto h-auto">
+                <rect x="135" y="10" width="44" height="110" fill="#CBD5E1" rx="4"/>
+                <rect x="20" y="45" width="280" height="36" fill="#CBD5E1" rx="4"/>
+                <path d="M 157 110 L 157 63 L 75 63" fill="none" stroke="#0D9488" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <polygon points="75,55 60,63 75,71" fill="#0D9488"/>
+                <text x="190" y="105" font-size="11" font-weight="bold" fill="#0F766E">1. Go along</text>
+                <text x="85" y="38" font-size="11" font-weight="bold" fill="#0F766E">2. turn left</text>
+              </svg>
+            </div>
+          ` : ''}
+
+          <!-- 正誤對照表 -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-500">👀 易錯句型比一比：</div>
+            ${topic.compare.map(c => `
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1">
+                <div class="text-rose-600 font-en font-semibold">❌ ${c.wrong}</div>
+                <div class="text-emerald-700 font-en font-bold">✅ ${c.right}</div>
+                <div class="text-slate-500 text-xs pt-0.5">💡 ${c.note}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 該主題 3 題即時檢查題 -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-lg font-black text-slate-800">✍️ 馬上試試看：主題即時檢查題（3 題）</h4>
+            ${currentGrammarIndex < GRAMMAR_TOPICS.length - 1 ? `
+              <button onclick="selectGrammarTopic(${currentGrammarIndex + 1})" class="text-sm font-bold text-indigo-700 hover:underline">
+                下一個文法主題 ➔
+              </button>
+            ` : `
+              <button onclick="switchTab('stage3')" class="text-sm font-bold text-teal-700 hover:underline">
+                6個文法都學完了！前往第三關模擬測驗 ➔
+              </button>
+            `}
+          </div>
+
+          ${topic.questions.map((q, i) => {
+            const userAns = appState.grammarAnswers[q.id];
+            const answered = userAns !== undefined;
+            return renderSinglePracticeCard(q, i + 1, userAns, answered, 'answerGrammarQuestion');
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function selectGrammarTopic(idx) {
+      currentGrammarIndex = idx;
+      renderGrammarSection();
+    }
+
+    function answerGrammarQuestion(qId, optIdx) {
+      if (appState.grammarAnswers[qId] !== undefined) return;
+      appState.grammarAnswers[qId] = optIdx;
+      const topic = GRAMMAR_TOPICS[currentGrammarIndex];
+      const qObj = topic.questions.find(q => q.id === qId);
+      recordQuestionResult(qObj, optIdx);
+
+      if (optIdx === qObj.answer) {
+        showToast('太厲害了！這個文法觀念完全通了！', '🌟');
+      } else {
+        showToast('沒關係！看清楚解析，這題已存進第四關錯題本！', '📝');
+      }
+      renderGrammarSection();
+    }
+
+    // ---------------------------------------------------------
+    // 11. 渲染第三關：20 題篩選測驗概念模擬練習（不含聽力）
+    // ---------------------------------------------------------
+    function renderMockTest() {
+      const container = document.getElementById('mock-test-container');
+      let currentSection = '';
+      let renderedPassages = new Set();
+      let html = '';
+
+      MOCK_TEST_QUESTIONS.forEach((q, index) => {
+        // 大題標題分隔列
+        if (q.section !== currentSection) {
+          currentSection = q.section;
+          html += `
+            <div class="bg-teal-800 text-white px-5 py-3 rounded-2xl font-black text-base sm:text-lg shadow-sm">
+              ${currentSection}
+            </div>
+          `;
+        }
+
+        // 若該題屬於閱讀題組，先顯示題組短文或圖表
+        if (q.passageId && !renderedPassages.has(q.passageId)) {
+          renderedPassages.add(q.passageId);
+          const p = READING_PASSAGES[q.passageId];
+          html += `
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-teal-200 shadow-sm space-y-3">
+              <div class="text-sm font-black text-teal-800">${p.title}</div>
+              ${p.html}
+            </div>
+          `;
+        }
+
+        const userChoice = appState.mockAnswers[q.id];
+        const submitted = appState.mockSubmitted;
+        const isCorrect = submitted && userChoice === q.answer;
+        const isWrong = submitted && userChoice !== q.answer;
+
+        html += `
+          <div id="mock-card-${q.id}" class="bg-white rounded-3xl p-5 sm:p-6 border-2 ${submitted ? (isCorrect ? 'border-emerald-400' : 'border-rose-400') : 'border-slate-200'} shadow-sm space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="font-en text-base sm:text-lg font-bold text-slate-800 whitespace-pre-line leading-relaxed">
+                ${q.question}
+              </div>
+              <button onclick="toggleClue('${q.id}')" class="shrink-0 text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-xl transition">
+                💡 偵探提示
+              </button>
+            </div>
+
+            <div id="clue-${q.id}" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm px-3.5 py-2 rounded-xl font-bold">
+              🔍 偵探關鍵字：請注意看題目裡的 <span class="clue-highlight">${q.clue}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${q.options.map((opt, optIdx) => {
+                let style = 'bg-slate-50 hover:bg-teal-50 border-slate-200 text-slate-800';
+                let badge = '';
+
+                if (!submitted) {
+                  if (userChoice === optIdx) {
+                    style = 'bg-teal-600 border-teal-700 text-white font-black shadow-sm';
+                    badge = '● 已選';
+                  }
+                } else {
+                  if (optIdx === q.answer) {
+                    style = 'bg-emerald-500 border-emerald-600 text-white font-black';
+                    badge = '✅ 正確答案';
+                  } else if (optIdx === userChoice) {
+                    style = 'bg-rose-500 border-rose-600 text-white font-bold';
+                    badge = '❌ 你的選擇';
+                  } else {
+                    style = 'bg-slate-50 border-slate-200 text-slate-400 opacity-70';
+                  }
+                }
+
+                return `
+                  <button onclick="selectMockAnswer('${q.id}', ${optIdx})" ${submitted ? 'disabled' : ''} class="p-3.5 rounded-2xl border-2 text-left font-en font-bold text-sm sm:text-base transition flex items-center justify-between gap-2 ${style}">
+                    <span>(${optIdx + 1}) ${opt}</span>
+                    <span class="text-xs shrink-0">${badge}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${submitted ? `
+              <div class="p-4 rounded-2xl text-sm ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                <div class="font-black mb-1">${isCorrect ? '✅ 答對！觀念正確' : '❌ 答錯了（已自動同步至第四關錯題整理中心）'}</div>
+                <p class="leading-relaxed">💡 <strong>老師解析：</strong>${q.explanation}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      updateMockProgress();
+    }
+
+    function selectMockAnswer(qId, optIdx) {
+      if (appState.mockSubmitted) return;
+      appState.mockAnswers[qId] = optIdx;
+      saveState();
+      renderMockTest();
+    }
+
+    function updateMockProgress() {
+      const answeredCount = Object.keys(appState.mockAnswers).length;
+      const percent = Math.round((answeredCount / MOCK_TEST_QUESTIONS.length) * 100);
+      document.getElementById('mock-answered-count').textContent = answeredCount;
+      document.getElementById('mock-progress-percent').textContent = `${percent}%`;
+      document.getElementById('mock-progress-bar').style.width = `${percent}%`;
+    }
+
+    function submitMockTest() {
+      const answeredCount = Object.keys(appState.mockAnswers).length;
+      if (answeredCount < MOCK_TEST_QUESTIONS.length) {
+        const missing = MOCK_TEST_QUESTIONS.length - answeredCount;
+        showToast(`還有 ${missing} 題還沒作答喔！篩選測驗每一題都要選一個答案！`, '⚠️');
+        // 自動捲動到第一題未作答題目
+        const firstUnanswered = MOCK_TEST_QUESTIONS.find(q => appState.mockAnswers[q.id] === undefined);
+        if (firstUnanswered) {
+          document.getElementById(`mock-card-${firstUnanswered.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      appState.mockSubmitted = true;
+      let correctCount = 0;
+
+      MOCK_TEST_QUESTIONS.forEach((q, idx) => {
+        const userChoice = appState.mockAnswers[q.id];
+        const qWithSource = {
+          ...q,
+          source: `第三關：模擬測驗 #${idx + 1}`
+        };
+        recordQuestionResult(qWithSource, userChoice);
+        if (userChoice === q.answer) correctCount++;
+      });
+
+      const score = correctCount * 5;
+      const banner = document.getElementById('mock-result-banner');
+      banner.classList.remove('hidden');
+      document.getElementById('mock-score-display').textContent = score;
+
+      let badgeText = '🌱 努力起步小勇士';
+      let msg = `你答對了 ${correctCount} / 20 題！答錯的 ${20 - correctCount} 題已經全部幫你整理在「第四關」了，把錯題看懂就能大進步！`;
+      if (score >= 80) {
+        badgeText = '🏆 篩選測驗金牌達人';
+        msg = `太強了！答對 ${correctCount} / 20 題，八年級核心概念已經非常穩固囉！`;
+      } else if (score >= 60) {
+        badgeText = '🌟 穩健過關小高手';
+        msg = `恭喜突破及格線！答對 ${correctCount} / 20 題，再去第四關消滅剩下的錯題就更完美了！`;
+      }
+
+      document.getElementById('mock-badge').textContent = badgeText;
+      document.getElementById('mock-encouragement').textContent = msg;
+
+      saveState();
+      renderMockTest();
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetMockTest() {
+      appState.mockAnswers = {};
+      appState.mockSubmitted = false;
+      document.getElementById('mock-result-banner').classList.add('hidden');
+      saveState();
+      renderMockTest();
+      showToast('模擬測驗已清空，隨時可以重新計分練習！', '🔄');
+    }
+
+    // ---------------------------------------------------------
+    // 12. 渲染第四關：錯題整理與解析中心
+    // ---------------------------------------------------------
+    function renderWrongQuestions() {
+      const container = document.getElementById('wrong-list-container');
+      const totalWrong = appState.wrongQuestions.length;
+
+      document.getElementById('s4-total-wrong').textContent = totalWrong;
+      document.getElementById('s4-fixed-count').textContent = appState.fixedCount;
+
+      // 統計最弱分類
+      if (totalWrong === 0) {
+        document.getElementById('s4-top-weakness').textContent = '目前全部清空！太棒了';
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-10 border-2 border-dashed border-slate-200 text-center space-y-3">
+            <div class="text-5xl">🎉</div>
+            <h3 class="text-xl font-black text-slate-800">目前沒有待訂正的錯題！</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">
+              你在第一、二、三關答錯的題目都會自動出現在這裡。你可以先去闖關練習，或點上方「✨ 載入示範錯題」體驗錯題筆記本功能！
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const catCount = {};
+      appState.wrongQuestions.forEach(w => {
+        catCount[w.category] = (catCount[w.category] || 0) + 1;
+      });
+      const topCat = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('s4-top-weakness').textContent = `${topCat[0]} (${topCat[1]}題)`;
+
+      container.innerHTML = appState.wrongQuestions.map((w, idx) => {
+        return `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-rose-200 shadow-sm space-y-4">
+            <!-- 標籤列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-slate-800 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${w.source}</span>
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">考點：${w.category}</span>
+              </div>
+              <button onclick="markWrongFixed('${w.id}')" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-black px-3 py-1.5 rounded-xl transition no-print">
+                ✅ 我弄懂了，移出錯題本
+              </button>
+            </div>
+
+            <!-- 題目敘述 -->
+            <div class="font-en text-base sm:text-lg font-bold text-slate-800 whitespace-pre-line leading-relaxed">
+              ${w.question}
+            </div>
+
+            <!-- 三個選項對照（標示你的選擇 vs 正確答案） -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${w.options.map((opt, i) => {
+                let boxClass = 'bg-slate-50 border-slate-200 text-slate-500';
+                let tag = '';
+                if (i === w.answer) {
+                  boxClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-black';
+                  tag = '<span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-md">✅ 正確答案</span>';
+                } else if (i === w.userChoice) {
+                  boxClass = 'bg-rose-50 border-rose-400 text-rose-800 font-bold';
+                  tag = '<span class="text-xs bg-rose-500 text-white px-2 py-0.5 rounded-md">❌ 你的選項</span>';
+                }
+                return `
+                  <div class="p-3 rounded-2xl border-2 font-en text-sm flex items-center justify-between gap-2 ${boxClass}">
+                    <span>(${i + 1}) ${opt}</span>
+                    ${tag}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 破題關鍵字與白話解析 -->
+            <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-1.5 text-sm">
+              ${w.clue ? `<div class="text-amber-900 font-bold">🔍 破題關鍵字：<span class="clue-highlight">${w.clue}</span></div>` : ''}
+              <div class="text-slate-700 leading-relaxed">💡 <strong>老師白話解析：</strong>${w.explanation}</div>
+            </div>
+
+            <!-- 互動再練一次區 -->
+            <div class="pt-1 no-print">
+              <button onclick="toggleRetryBox('${w.id}')" class="text-xs sm:text-sm font-black text-teal-700 hover:text-teal-900 flex items-center gap-1">
+                <span>🎯 點這裡再練一次這題（答對自動消滅！）</span>
+              </button>
+              <div id="retry-box-${w.id}" class="hidden mt-3 p-3.5 bg-teal-50/70 border border-teal-200 rounded-2xl flex flex-wrap gap-2">
+                ${w.options.map((opt, i) => `
+                  <button onclick="retryWrongQuestion('${w.id}', ${i})" class="px-4 py-2 rounded-xl bg-white hover:bg-teal-600 hover:text-white border border-teal-300 font-en font-bold text-sm transition">
+                    (${i + 1}) ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRetryBox(id) {
+      const box = document.getElementById(`retry-box-${id}`);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function retryWrongQuestion(id, chosenIdx) {
+      const qObj = appState.wrongQuestions.find(w => w.id === id);
+      if (!qObj) return;
+      if (chosenIdx === qObj.answer) {
+        showToast('太讚了！重新練習答對，已幫你消滅這道錯題！', '🏆');
+        markWrongFixed(id);
+      } else {
+        showToast('還是不對喔，再看一次上方的黃色「破題關鍵字」！', '💡');
+      }
+    }
+
+    function markWrongFixed(id) {
+      const idx = appState.wrongQuestions.findIndex(w => w.id === id);
+      if (idx >= 0) {
+        appState.wrongQuestions.splice(idx, 1);
+        appState.fixedCount += 1;
+        saveState();
+        renderWrongQuestions();
+      }
+    }
+
+    function clearWrongQuestions() {
+      appState.wrongQuestions = [];
+      saveState();
+      renderWrongQuestions();
+      showToast('錯題本已全部清空！', '🧹');
+    }
+
+    function loadSampleWrongQuestions() {
+      const samples = [
+        {
+          id: 'sample_1',
+          source: '示範錯題（篩選測驗概念）',
+          category: '過去式 Be 動詞',
+          question: 'Mary: ________ Tom handsome before?\nKen: No, but he is NOW.',
+          clue: 'handsome（形容詞）/ before（以前）',
+          options: ['Is', 'Did', 'Was'],
+          answer: 2,
+          userChoice: 1,
+          explanation: '很多同學看到過去時間 before 就選 Did，但 handsome（帥的）是形容詞不是動作！過去式搭配形容詞且主詞為單數 Tom，必須用 Was。'
+        },
+        {
+          id: 'sample_2',
+          source: '示範錯題（篩選測驗概念）',
+          category: '過去式不規則動詞',
+          question: 'May: What do you teach at that school?\nWilly: I ________ math last year, but I teach music now.',
+          clue: 'last year（去年）',
+          options: ['teach', 'taught', 'will teach'],
+          answer: 1,
+          userChoice: 0,
+          explanation: '前半句出現時間關鍵字 last year（去年），所以動詞 teach 要變成不規則過去式 taught。'
+        }
+      ];
+
+      samples.forEach(s => {
+        if (!appState.wrongQuestions.some(w => w.id === s.id)) {
+          appState.wrongQuestions.push(s);
+        }
+      });
+      saveState();
+      renderWrongQuestions();
+      showToast('已載入 2 題示範錯題，試試看「再練一次」功能吧！', '✨');
+    }
+
+    function resetAllProgress() {
+      appState = {
+        masteredVocab: [],
+        correctQuestions: [],
+        wrongQuestions: [],
+        fixedCount: 0,
+        vocabQuizAnswers: {},
+        grammarAnswers: {},
+        mockAnswers: {},
+        mockSubmitted: false
+      };
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('mock-result-banner').classList.add('hidden');
+      updateHeaderCounters();
+      renderVocabCards();
+      renderVocabQuiz();
+      renderGrammarSection();
+      renderMockTest();
+      renderWrongQuestions();
+      showToast('所有學習紀錄已重置完成！', '🔄');
+    }
+
+    // ---------------------------------------------------------
+    // 13. 頁面初始化
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderCounters();
+      renderVocabCards();
+      renderVocabQuiz();
+      renderGrammarSection();
+      renderMockTest();
+      renderWrongQuestions();
+    });
+  </script>
+</body>
+</html>
